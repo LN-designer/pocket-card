@@ -30,7 +30,8 @@ function tokenOk(t) {
 http.createServer((req, res) => {
   const path = (req.url || '/').split('?')[0];
   if (path === '/healthz') { res.writeHead(200, { ...base, 'Content-Type': 'text/plain' }); return res.end('ok'); }
-  const m = path.match(/^\/m\/([A-Za-z0-9_-]{8,64})\/?$/);
+  const m = path.match(/\/([A-Za-z0-9_-]{8,64})\/?$/);
+  if (path !== '/healthz') console.log('req', req.method, path.replace(/[A-Za-z0-9_-]{16,}/g, '<t>'));
   if (!m || !tokenOk(m[1])) { res.writeHead(404, { ...base, 'Content-Type': 'text/plain' }); return res.end('Not found'); }
   if (Date.now() >= EXPIRES) { res.writeHead(410, { ...base, 'Content-Type': 'text/html; charset=utf-8' }); return res.end(closed); }
   res.writeHead(200, { ...base, 'Content-Type': 'text/html; charset=utf-8' });
