@@ -29,7 +29,7 @@ function tokenOk(t) {
 
 http.createServer((req, res) => {
   const path = (req.url || '/').split('?')[0];
-  if (path === '/healthz') { res.writeHead(200, { ...base, 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (path === '/healthz') { res.writeHead(200, { ...base, 'Content-Type': 'text/plain' }); return res.end('ok expires=' + new Date(EXPIRES).toISOString() + ' expired=' + (Date.now() >= EXPIRES)); }
   const m = path.match(/\/([A-Za-z0-9_-]{8,64})\/?$/);
   if (path !== '/healthz') console.log('req', req.method, path.replace(/[A-Za-z0-9_-]{16,}/g, '<t>'));
   if (!m || !tokenOk(m[1])) { res.writeHead(404, { ...base, 'Content-Type': 'text/plain' }); return res.end('Not found'); }
